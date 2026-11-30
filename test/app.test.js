@@ -24,3 +24,20 @@ test('unknown routes return a JSON 404', async () => {
   assert.equal(response.status, 404);
   assert.equal(response.body.success, false);
 });
+
+test('CORS allows configured deployment and local Vite origins', async () => {
+  process.env.CLIENT_URL = 'https://askcampus.vercel.app';
+
+  const deployed = await request(createApp())
+    .options('/api/auth/login')
+    .set('Origin', 'https://askcampus.vercel.app')
+    .set('Access-Control-Request-Method', 'POST');
+  const local = await request(createApp())
+    .options('/api/auth/login')
+    .set('Origin', 'http://localhost:5174')
+    .set('Access-Control-Request-Method', 'POST');
+
+  assert.equal(deployed.headers['access-control-allow-origin'], 'https://askcampus.vercel.app');
+  assert.equal(local.headers['access-control-allow-origin'], 'http://localhost:5174');
+  assert.equal(deployed.headers['access-control-allow-credentials'], 'true');
+});

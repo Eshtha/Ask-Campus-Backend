@@ -13,9 +13,18 @@ import adminRoutes from './routes/adminRoutes.js';
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    ...(process.env.CLIENT_URL || '')
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  ];
+
   app.use(helmet());
   app.use(cors({
-    origin: process.env.CLIENT_URL?.split(',') || 'http://localhost:5173',
+    origin: allowedOrigins,
     credentials: true
   }));
   app.use(express.json({ limit: '1mb' }));
